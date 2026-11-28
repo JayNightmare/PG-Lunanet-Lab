@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lunanet-lab"
+version = "1.2.6"
+description = "Practical lab: building a digital communication link (LunaNet LSIS-AFS concepts)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2.5.5",
+    "matplotlib>=3.11.2",
+    "jupyterlab>=4.6.6",
+    "ipykernel>=7.4.0",
+]
+
+[project.scripts]
+lunanet-lab = "lunanet_lab.cli:main"
+
+[tool.setuptools]
+packages = ["lunanet_lab"]
