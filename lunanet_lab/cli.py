@@ -1,3 +1,4 @@
+"""lunanet-lab: check the environment and open the lab notebook."""
 import argparse
 import importlib
 import shutil
@@ -9,13 +10,17 @@ NOTEBOOK = "LunaNet Lab Notebook Skeleton.ipynb"
 REQUIRED = ["numpy", "matplotlib", "jupyterlab", "ipykernel"]
 
 
+def find_notebook() -> Path | None:
+    here = Path(__file__).resolve().parent.parent
+    for p in (Path.cwd() / NOTEBOOK, Path.cwd() / "src" / NOTEBOOK, here / "src" / NOTEBOOK):
+        if p.exists():
+            return p
+    return None
+
+
 def check() -> int:
-    ok = True
-    print(
-        f"Python {sys.version.split()[0]}",
-        "OK" if sys.version_info >= (3, 12) else "FAIL (need Python 3.12)",
-    )
-    ok &= (3, 12) <= sys.version_info < (3, 13)
+    ok = sys.version_info >= (3, 12)
+    print(f"Python {sys.version.split()[0]}", "OK" if ok else "FAIL (need Python 3.12 or newer)")
     for pkg in REQUIRED:
         try:
             m = importlib.import_module(pkg)
@@ -23,29 +28,30 @@ def check() -> int:
         except ImportError:
             print(f"{pkg} MISSING")
             ok = False
-    print("jupyter", "OK" if shutil.which("jupyter") else "MISSING")
-    ok &= shutil.which("jupyter") is not None
-    print(
-        "Environment ready." if ok else "Environment NOT ready: run `pip install -e .`"
-    )
+    jup = shutil.which("jupyter") is not None
+    print("jupyter", "OK" if jup else "MISSING")
+    ok &= jup
+    nb = find_notebook()
+    print("notebook", nb if nb else "NOT FOUND")
+    ok &= nb is not None
+    print("Environment ready." if ok else "Environment NOT ready: run `uv sync` or `pip install -e .` from the repo root.")
     return 0 if ok else 1
 
 
 def start() -> int:
-    nb = Path(NOTEBOOK)
-    if not nb.exists():
-        print(f"{NOTEBOOK} not found. Run this from the lab folder.")
+    nb = find_notebook()
+    if nb is None:
+        print(f"{NOTEBOOK} not found. Run this from the repo folder.")
         return 1
-    return subprocess.call(["jupyter", "lab", str(nb)])
+    return subprocess.call([sys.executable, "-m", "jupyterlab", str(nb)])
 
 
 def main() -> int:
     p = argparse.ArgumentParser(prog="lunanet-lab", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("check", help="verify Python version and packages")
-    sub.add_parser("start", help=f"open {NOTEBOOK} in JupyterLab")
-    args = p.parse_args()
-    return check() if args.cmd == "check" else start()
+    sub.add_parser("check", help="verify Python version, packages and notebook")
+    sub.add_parser("start", help="open the lab notebook in JupyterLab")
+    return check() if p.parse_args().cmd == "check" else start()
 
 
 if __name__ == "__main__":
