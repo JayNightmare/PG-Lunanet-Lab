@@ -12,76 +12,67 @@ By the end of this lab you will be able to:
 
 ## Prerequisites
 
-- Python 3.12, NumPy, Matplotlib, Jupyter (provided in the lab image).
-- Background: BPSK, SNR / Eb/N0, basic linear algebra over GF(2).
+- No prior Python is assumed. NumPy, Matplotlib and Jupyter are provided.
+- Background: BPSK, SNR / Eb/N0. Basic linear algebra over GF(2) helps but is not required.
 
-## Setup
+## Setup (2 minutes)
 
-Files provided: pyproject.toml, uv.lock, lunanet_lab/ (the helper CLI) and LunaNet Lab Notebook Skeleton.ipynb. Put them in one folder, then:
+**Recommended:** open the repo in GitHub Codespaces (Code > Codespaces > Create codespace on main). Everything is installed. Open `src/LunaNet Lab Notebook Skeleton.ipynb` and select the `.venv` Python kernel.
 
-```bash
-python3 -m venv .venv
-source .venv/Scripts/activate  # or .venv/bin/activate on Linux
-pip install uv==0.13.10
-uv sync --locked               # installs the exact locked environment and CLI
-```
-
-### Using website interface
+**Local:** install Python 3.12 or newer, then from the repo folder:
 
 ```bash
-uv run lunanet-lab check         # verifies your environment
-uv run lunanet-lab start         # opens the lab notebook in JupyterLab
+pip install uv
+uv sync
+uv run lunanet-lab check    # should end with "Environment ready."
+uv run lunanet-lab start    # opens the notebook in JupyterLab
 ```
 
-### Using local interface
-
-Open `src/LunaNet Lab Notebook Skeleton.ipynb` in VSCode, select the .venv kernel and start working through the notebook.
+On Windows, if `uv` is not found, use `python -m pip install uv` and `python -m uv sync`.
 
 ## Schedule
 
-| Time | Part               | Task                                                               |
-| ---- | ------------------ | ------------------------------------------------------------------ |
-| 0:00 | 1. Spreading codes | Generate an m-sequence/Gold code; plot auto- and cross-correlation |
-| 0:20 | 2. Transmitter     | CRC-24Q, (7,4) Hamming FEC, framing, BPSK spreading                |
-| 1:00 | 3. Channel         | AWGN, carrier frequency offset, timing offset                      |
-| 1:30 | 4. Receiver        | Frame sync by correlation, de-spread, decode, CRC check            |
-| 2:20 | 5. BER sweep       | BER vs Eb/N0, coded vs uncoded, coding gain at BER = 1e-3          |
-| 2:50 | 6. Discussion      | Terrestrial vs lunar link budgets                                  |
+| Session | Content |
+| --- | --- |
+| 8 Dec, 10:00-12:00 | Python refresher using signals: run cells, NumPy arrays, bits to +/-1, plotting. Start Part 1 (`lfsr`). |
+| 8 Dec, 13:00-17:00 | Recap (30-60 min). Finish Part 1 (codes and correlation), then `spread`, `awgn` and `despread`, then the noiseless round-trip check. Break 30-40 min. |
+| 15 Dec, 13:00-17:00 | Part 3 channel impairments (constellation, frequency offset), Part 5 BER sweeps and theory overlay, Part 6 discussion. Break 30-40 min. Debugging challenge and frequency-offset work are stretch. |
 
-Cells marked `# TODO` are yours to complete. Do not edit cells marked `# PROVIDED`.
+Cells marked `# TODO` are yours to complete. Do not edit cells marked `# PROVIDED`. Check cells tell you whether your code works before you move on.
 
 ## Part 1: Spreading codes (20 min)
 
-- Complete `lfsr()` and `correlate()`.
+- Complete `lfsr()` and `correlate()`, then run the Part 1 check. Change the taps or shift in `gold()` to make your own code.
 - **Q1.** What is the peak-to-sidelobe ratio of your autocorrelation? How does it scale with code length N?
 - **Q2.** Why do Gold codes, rather than plain m-sequences, give low cross-correlation between satellites?
 
 ## Part 2: Transmitter (40 min)
 
-- Complete `crc24q()`, `hamming74_encode()` and `spread()`.
-- Check: the noiseless round-trip test must pass before you move on.
+- Complete `spread()`. CRC-24Q and Hamming(7,4) are provided in `lunanet_lab/helpers.py`.
+- Check: the noiseless round-trip check must pass before Part 5.
 - **Q3.** What is the code rate of your FEC? How does it change Eb relative to Es?
 
 ## Part 3: Channel (30 min)
 
 - Complete `awgn()` using Eb/N0, the code rate and the spreading factor.
 - Add a frequency offset and a sample delay.
+- Note: with `f_off=1e-4` the receiver has no phase tracking, so decoding fails even at high SNR. That is the point of Q4.
 - **Q4.** Plot the constellation at 0 dB and 10 dB. What does a frequency offset do to it?
 
 ## Part 4: Receiver (50 min)
 
-- Complete `frame_sync()`, `despread()` and `hamming74_decode()`.
+- Complete `despread()`. Frame sync and Hamming decoding are provided.
 - **Q5.** At what Eb/N0 does frame sync start to fail? Why does it fail before the data decoder does?
 
 ### Debugging challenge
 
-`buggy_crc24q()` contains one seeded bug (a tap/polynomial error, as in the real BCH issue found during development). Find it using only test vectors and explain how you found it.
+`buggy_crc24q()` (stretch task) contains one seeded bug (a tap/polynomial error, as in the real BCH issue found during development). Find it using only test vectors and explain how you found it.
 
 ## Part 5: BER vs Eb/N0 (30 min)
 
-- Run `ber_sweep()` from 0 to 10 dB for coded and uncoded links.
+- Write and run `ber_sweep()` from 0 to 10 dB for coded and uncoded links (stops at 100 bit errors or 2000 frames per point).
 - Overlay the theoretical BPSK curve \( P_b = Q(\sqrt{2E_b/N_0}) \).
-- **Q6.** Report the coding gain at BER = 1e-3. Why is hard-decision Hamming gain small? What would LDPC (as used in LSIS-AFS) achieve?
+- **Q6.** At which Eb/N0 do the coded and uncoded curves cross? Why is hard-decision Hamming(7,4) worse than uncoded at low Eb/N0? What would LDPC (as used in LSIS-AFS) change?
 
 ## Part 6: Discussion (10 min)
 
@@ -92,14 +83,20 @@ Cells marked `# TODO` are yours to complete. Do not edit cells marked `# PROVIDE
 
 1. Completed notebook, all cells running top to bottom.
 2. One BER plot (coded, uncoded, theory), labelled axes, log-scale BER.
-3. Write-up, max 2 pages: answers to Q1–Q6, coding gain, and the debugging challenge.
+3. Write-up, max 2 pages: answers to Q1–Q6 and what the coded versus uncoded curves show. Include the debugging challenge if you attempted it.
 
-| Criterion                         | Weight |
-| --------------------------------- | ------ |
-| Working chain (round trip + sync) | 30%    |
-| BER plot and coding-gain analysis | 30%    |
-| Written answers                   | 30%    |
-| Debugging challenge               | 10%    |
+| Criterion                                        | Weight |
+| ------------------------------------------------ | ------ |
+| Working chain (round-trip check passes)          | 30%    |
+| BER plot (coded, uncoded, theory) and analysis   | 30%    |
+| Written answers                                  | 30%    |
+| Stretch (debugging challenge, sync, soft decoding) | 10%  |
+
+## Stretch
+
+- Implement `crc24q` yourself and find the seeded bug in `buggy_crc24q`.
+- Implement frame sync by correlation, and explain why the search window is limited.
+- Add soft-decision Hamming decoding and compare the BER curve.
 
 ## References
 
