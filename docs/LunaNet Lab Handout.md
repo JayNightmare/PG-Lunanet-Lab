@@ -85,12 +85,12 @@ Cells marked `# TODO` are yours to complete. Do not edit cells marked `# PROVIDE
 2. One BER plot (coded, uncoded, theory), labelled axes, log-scale BER.
 3. Write-up, max 2 pages: answers to Q1–Q6 and what the coded versus uncoded curves show. Include the debugging challenge if you attempted it.
 
-| Criterion                                        | Weight |
-| ------------------------------------------------ | ------ |
-| Working chain (round-trip check passes)          | 30%    |
-| BER plot (coded, uncoded, theory) and analysis   | 30%    |
-| Written answers                                  | 30%    |
-| Stretch (debugging challenge, sync, soft decoding) | 10%  |
+| Criterion                                          | Weight |
+| -------------------------------------------------- | ------ |
+| Working chain (round-trip check passes)            | 30%    |
+| BER plot (coded, uncoded, theory) and analysis     | 30%    |
+| Written answers                                    | 30%    |
+| Stretch (debugging challenge, sync, soft decoding) | 10%    |
 
 ## Stretch
 
@@ -103,3 +103,21 @@ Cells marked `# TODO` are yours to complete. Do not edit cells marked `# PROVIDE
 - NASA, LunaNet Signal-In-Space Recommended Standard – Augmented Forward Signal (LSIS-AFS).
 - CCSDS 131.0-B, TM Synchronization and Channel Coding.
 - Proakis & Salehi, Digital Communications, 5th ed., ch. 4 and 7.
+
+## Glossary
+
+- **Bit** - 0/1 of the message
+- **Chip** - one tiny piece of the spreading code. 1 bit is sent as 31 chips
+- **Spreading Code** - fixed 31-long pattern of +1/-1. Multiply each bit by it. Each Satelite gets is own pattern
+- **Correlation** - Same pattern lined up gives a big number; anything else gives a small one
+- **Gold Code** - family of codes built from two shift registers, chosen so different codes look very unalike
+- **LFSR** - Linear Feedback Shift Register, shift register that makes the pattern. Shifts bits along, XOR a few positions, feed the results back in
+- **LDPC** - Low-Density Parity-Check code, a type of error-correcting code with sparse parity-check matrix, used for reliable communication over noisy channels
+- **Tap** - specific position in an LFSR used to generate the feedback bit
+- **BPSK** - bit 0 becomes + 1, bit 1 becomes -1
+- **Eb/N0** - signal energy per bit divided by noise level, in dB. Higher is cleaner
+- **AWGN** - Random Noise added to every sample
+- **BER** - bit error rate
+- **FEC/Hamming(7,4)** - add 3 extra bits to every 4 so one wrong bit in 7 can be fixed
+- **CRC** - checksum which says if the message is received correctly
+- **Frame sync** - finding where the message starts, by looking for a known 16-bit marker
